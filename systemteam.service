@@ -1,0 +1,18 @@
+[Unit]
+Description=SystemTeam 分层多智能体系统
+After=network.target
+
+[Service]
+User=your_username
+Group=your_username
+WorkingDirectory=/home/your_username/SystemTeam
+Environment="PATH=/home/your_username/SystemTeam/.venv/bin"
+ExecStart=/home/your_username/SystemTeam/.venv/bin/gunicorn -c gunicorn_config.py app:app
+Restart=always
+RestartSec=5
+
+# 资源限制
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

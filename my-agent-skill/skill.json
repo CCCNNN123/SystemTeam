@@ -1,0 +1,178 @@
+{
+  "version": "1.0",
+  "skills": [
+    {
+      "name": "system-team-agent",
+      "display_name": "分层多智能体系统",
+      "description": "基于 LangGraph + MCP 协议的公司组织架构模拟智能体系统",
+      "version": "1.0.0",
+      "author": "SystemTeam",
+      "repository": "",
+      "license": "MIT",
+      "tags": [
+        "langgraph",
+        "multi-agent",
+        "mcp-protocol",
+        "team-architecture",
+        "workflow"
+      ],
+      "files": [
+        {
+          "path": ".lingma/SKILL.md",
+          "description": "核心技能文档，包含系统架构和使用规范"
+        },
+        {
+          "path": ".lingma/scripts/execute_task.py",
+          "description": "任务执行脚本，支持单任务和批处理模式"
+        },
+        {
+          "path": ".lingma/references/manual.md",
+          "description": "详细操作手册和扩展指南"
+        }
+      ],
+      "dependencies": {
+        "python": ">=3.8",
+        "packages": [
+          "langgraph>=0.2.0",
+          "langchain>=0.3.0",
+          "langchain-community>=0.3.0",
+          "dashscope>=1.20.0",
+          "pydantic>=2.0.0"
+        ]
+      },
+      "configuration": {
+        "required_env_vars": [
+          "ZHIPUAI_API_KEY"
+        ],
+        "optional_env_vars": [
+          "LLM_MODEL",
+          "LLM_TEMPERATURE"
+        ],
+        "default_values": {
+          "LLM_MODEL": "glm-4-flash",
+          "LLM_TEMPERATURE": "0.5"
+        }
+      },
+      "execution": {
+        "entry_point": "python .lingma/scripts/execute_task.py",
+        "supported_commands": [
+          {
+            "command": "single-task",
+            "description": "执行单个任务",
+            "usage": "python .lingma/scripts/execute_task.py \"任务描述\"",
+            "examples": [
+              "python .lingma/scripts/execute_task.py \"创建一个待办事项应用\"",
+              "python .lingma/scripts/execute_task.py \"设计一个电商网站\" --output report.md"
+            ]
+          },
+          {
+            "command": "batch-tasks",
+            "description": "批量执行多个任务",
+            "usage": "python .lingma/scripts/execute_task.py --batch \"任务1\" \"任务2\" \"任务3\"",
+            "examples": [
+              "python .lingma/scripts/execute_task.py --batch \"任务1\" \"任务2\" \"任务3\" --output-dir results"
+            ]
+          }
+        ]
+      },
+      "capabilities": [
+        "任务分析与拆解",
+        "技术方案设计",
+        "代码生成与实现",
+        "商业分析",
+        "内容创作",
+        "项目报告生成",
+        "文件系统操作",
+        "代码库搜索",
+        "批量任务处理"
+      ],
+      "intents": [
+        {
+          "intent": "create-application",
+          "description": "创建应用程序",
+          "triggers": [
+            "创建",
+            "构建",
+            "开发",
+            "实现",
+            "制作"
+          ]
+        },
+        {
+          "intent": "design-system",
+          "description": "设计系统架构",
+          "triggers": [
+            "设计",
+            "架构",
+            "规划",
+            "方案"
+          ]
+        },
+        {
+          "intent": "analyze-business",
+          "description": "商业分析",
+          "triggers": [
+            "分析",
+            "评估",
+            "市场",
+            "商业",
+            "竞品"
+          ]
+        },
+        {
+          "intent": "generate-content",
+          "description": "内容生成",
+          "triggers": [
+            "撰写",
+            "编写",
+            "内容",
+            "文案",
+            "营销"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "input": "创建一个待办事项应用",
+          "process": [
+            "CEO分析需求并拆解任务",
+            "技术团队提供架构方案",
+            "开发团队实现代码",
+            "商业团队分析市场",
+            "内容团队设计文案",
+            "CEO汇总最终报告"
+          ],
+          "output": "完整的应用设计方案，包含技术架构、代码实现、商业分析和营销策略"
+        },
+        {
+          "input": "设计一个电商网站",
+          "process": [
+            "CEO分析需求并拆解任务",
+            "技术团队提供架构方案",
+            "开发团队实现代码",
+            "商业团队分析市场",
+            "内容团队设计文案",
+            "CEO汇总最终报告"
+          ],
+          "output": "完整的电商网站设计方案，包含技术架构、代码实现、商业分析和营销策略"
+        }
+      ],
+      "best_practices": [
+        "明确任务目标和预期输出",
+        "提供足够的上下文信息",
+        "根据需求类型调整团队权重",
+        "定期审查和优化流程"
+      ],
+      "limitations": [
+        "依赖大语言模型的输出质量",
+        "复杂项目可能需要人工干预",
+        "MCP工具仅限于文件系统操作"
+      ],
+      "maintenance": {
+        "last_updated": "2026-05-13",
+        "update_frequency": "quarterly",
+        "support_level": "active"
+      }
+    }
+  ]
+}
