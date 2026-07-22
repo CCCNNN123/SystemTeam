@@ -11,7 +11,6 @@ services:
     volumes:
       - ./projects:/app/projects
       - ./logs:/app/logs
-      - ./bge-small-zh-v1.5:/app/bge-small-zh-v1.5
     restart: unless-stopped
     networks:
       - systemteam-network
