@@ -1,13 +1,14 @@
 ---
 name: system-team-agent
 description: 分层多智能体系统开发规范 - 基于 LangGraph + MCP 协议的公司组织架构模拟
-version: 1.0.0
+version: 2.0.0
 author: SystemTeam
 tags:
   - langgraph
   - multi-agent
   - mcp-protocol
   - team-architecture
+  - componentized
 ---
 
 # 分层多智能体系统开发规范
@@ -367,14 +368,25 @@ workflow.add_edge("coordinator", END)
 
 ```
 SystemTeam/
-├── main.py              # 主程序：工作流定义 + 交互系统
-├── mcp_tools.py         # MCP 工具集实现
+├── main.py              # 入口文件：交互系统
+├── app.py               # Flask Web 服务
+├── config.py            # LLM 配置和常量
+├── state.py             # AgentState TypedDict 定义
+├── workflow.py          # 工作流定义
+├── mcp_tools.py         # MCP 工具集实现（面向对象注册模式）
+├── nodes/               # 团队节点目录
+│   ├── ceo_node.py      # CEO 任务分解
+│   ├── tech_team_node.py   # 技术团队
+│   ├── dev_team_node.py    # 开发团队
+│   ├── business_team_node.py # 商业团队
+│   ├── content_team_node.py  # 内容团队
+│   └── coordinator_node.py   # CEO 汇总报告
+├── my-agent-skill/      # Skill 配置
+│   ├── SKILL.md         # 技能文档
+│   ├── skill.json       # Skill 配置文件
+│   └── scripts/         # 任务执行脚本
 ├── requirements.txt     # Python 依赖
-├── .env                 # 环境变量配置
-└── .lingma/
-    ├── skill.json       # Skill 配置文件
-    ├── scripts/         # 可选脚本
-    └── references/      # 参考文档
+└── .env                 # 环境变量配置
 ```
 
 ### 命名规范
@@ -438,17 +450,45 @@ python main.py
 
 ### 添加新团队节点
 
-1. 定义节点函数，遵循标准签名：
+1. 在 `nodes/` 目录创建新文件 `new_team_node.py`：
    ```python
+   from langchain_core.messages import AIMessage, SystemMessage, HumanMessage
+   from langsmith import traceable
+
+   from config import create_llm, emit_progress
+   from state import AgentState
+
+   llm = create_llm()
+
+   def _llm_call(messages):
+       for i in range(3):
+           try:
+               return llm.invoke(messages).content
+           except Exception as e:
+               if i == 2:
+                   raise e
+               import time
+               time.sleep(4 * (i + 1))
+
+   @traceable(name="新团队-任务")
    def new_team_node(state: AgentState) -> AgentState:
-       # 实现逻辑
-       return {"new_team_result": result, "messages": [...]}
+       user_input = state["user_input"]
+       task_breakdown = state.get("task_breakdown", {})
+       task = task_breakdown.get("tasks", {}).get("new_team", "任务描述")
+       
+       prompt = "角色定义和任务描述..."
+       result = _llm_call([SystemMessage(content=prompt), HumanMessage(content=task)])
+       
+       emit_progress("team_done", "新团队完成", team="new_team")
+       return {"new_team_result": result, "messages": [AIMessage(content="新团队完成")]}
    ```
 
-2. 在 `AgentState` 中添加对应字段
+2. 在 `state.py` 的 `AgentState` 中添加对应字段
 
-3. 在工作流中注册节点和边：
+3. 在 `workflow.py` 中导入并注册节点：
    ```python
+   from nodes.new_team_node import new_team_node
+   
    workflow.add_node("new_team", new_team_node)
    workflow.add_edge("ceo", "new_team")
    workflow.add_edge("new_team", "coordinator")
@@ -460,6 +500,7 @@ python main.py
 
 1. 实现工具函数：
    ```python
+   @traceable(name="MCP-新工具", run_type="tool")
    def new_tool_tool(param1: str, param2: int) -> Dict[str, Any]:
        try:
            # 实现逻辑
@@ -468,17 +509,17 @@ python main.py
            return {"success": False, "error": str(e)}
    ```
 
-2. 在 `MCP_TOOLS` 字典中注册：
+2. 在 `mcp_tools.py` 末尾注册：
    ```python
-   MCP_TOOLS["new_tool"] = {
-       "name": "new_tool",
-       "description": "工具描述",
-       "parameters": {"param1": "说明", "param2": "说明"},
-       "function": new_tool_tool
-   }
+   registry.register(
+       "new_tool", 
+       "工具描述", 
+       {"param1": "参数说明", "param2": "参数说明"}, 
+       new_tool_tool
+   )
    ```
 
-3. 更新 `get_mcp_tools_description()` 的输出
+3. `get_mcp_tools_description()` 会自动包含新工具
 
 ## 常见问题
 
@@ -530,6 +571,25 @@ A: 在每个节点的 Prompt 中明确说明：
 
 ---
 
-**版本**: 1.0.0  
-**最后更新**: 2026-05-13  
+**版本**: 2.0.0  
+**最后更新**: 2026-07-07  
 **维护者**: SystemTeam
+
+## 组件化重构说明
+
+### 重构内容
+
+1. **配置分离**: `config.py` 提取 LLM 配置、常量和进度队列管理
+2. **状态定义**: `state.py` 独立定义 `AgentState` TypedDict
+3. **节点模块化**: 每个团队节点独立为 `nodes/` 目录下的单个文件，便于维护和扩展
+4. **工作流独立**: `workflow.py` 专门管理 LangGraph 工作流定义
+5. **工具集面向对象**: `mcp_tools.py` 使用 `MCPTool` 和 `MCPToolRegistry` 类进行工具注册和管理
+6. **入口精简**: `main.py` 仅保留交互系统和程序入口
+
+### 优势
+
+- **单一职责**: 每个文件只负责一个功能模块
+- **易于维护**: 修改某个团队逻辑只需编辑对应文件
+- **便于测试**: 可单独测试每个节点功能
+- **扩展性强**: 添加新团队节点只需创建新文件并注册
+- **代码清晰**: 文件结构一目了然，便于新开发者理解

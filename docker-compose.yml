@@ -1,0 +1,21 @@
+services:
+  systemteam:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: systemteam
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./projects:/app/projects
+      - ./logs:/app/logs
+      - ./bge-small-zh-v1.5:/app/bge-small-zh-v1.5
+    restart: unless-stopped
+    networks:
+      - systemteam-network
+
+networks:
+  systemteam-network:
+    driver: bridge

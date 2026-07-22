@@ -1,449 +1,268 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>分层多智能体系统</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-        }
-        
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        
-        .header {
-            text-align: center;
-            padding: 40px 0;
-            color: white;
-        }
-        
-        .header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            font-weight: 600;
-        }
-        
-        .header p {
-            opacity: 0.9;
-            font-size: 1.1rem;
-        }
-        
-        .main-card {
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-            overflow: hidden;
-        }
-        
-        .input-section {
-            padding: 24px;
-            border-bottom: 1px solid #eee;
-        }
-        
-        .input-section textarea {
-            width: 100%;
-            padding: 16px;
-            border: 2px solid #e0e0e0;
-            border-radius: 12px;
-            resize: none;
-            font-size: 16px;
-            line-height: 1.6;
-            transition: border-color 0.3s;
-            font-family: inherit;
-        }
-        
-        .input-section textarea:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-        
-        .input-section textarea::placeholder {
-            color: #999;
-        }
-        
-        .input-section button {
-            margin-top: 16px;
-            padding: 14px 32px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        
-        .input-section button:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
-        }
-        
-        .input-section button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-        
-        .loading {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .loading::after {
-            content: '';
-            width: 20px;
-            height: 20px;
-            border: 2px solid #fff;
-            border-top-color: transparent;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-        
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-        
-        .output-section {
-            padding: 24px;
-        }
-        
-        .output-section h3 {
-            font-size: 1.25rem;
-            color: #333;
-            margin-bottom: 16px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid #667eea;
-        }
-        
-        .report-content {
-            background: #f8f9fa;
-            border-radius: 12px;
-            padding: 20px;
-            white-space: pre-wrap;
-            word-wrap: break-word;
-            line-height: 1.8;
-            color: #444;
-            font-size: 15px;
-            max-height: 500px;
-            overflow-y: auto;
-        }
-        
-        .report-content::-webkit-scrollbar {
-            width: 6px;
-        }
-        
-        .report-content::-webkit-scrollbar-track {
-            background: #eee;
-            border-radius: 3px;
-        }
-        
-        .report-content::-webkit-scrollbar-thumb {
-            background: #ccc;
-            border-radius: 3px;
-        }
-        
-        .team-tabs {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 16px;
-            overflow-x: auto;
-        }
-        
-        .team-tabs button {
-            padding: 8px 16px;
-            border: 1px solid #ddd;
-            background: white;
-            border-radius: 20px;
-            font-size: 14px;
-            cursor: pointer;
-            transition: all 0.2s;
-            white-space: nowrap;
-        }
-        
-        .team-tabs button.active {
-            background: #667eea;
-            color: white;
-            border-color: #667eea;
-        }
-        
-        .team-tabs button:hover:not(.active) {
-            border-color: #667eea;
-            color: #667eea;
-        }
-        
-        .team-content {
-            display: none;
-        }
-        
-        .team-content.active {
-            display: block;
-        }
-        
-        .task-breakdown {
-            background: #f8f9fa;
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 16px;
-        }
-        
-        .task-breakdown h4 {
-            color: #667eea;
-            margin-bottom: 12px;
-        }
-        
-        .task-breakdown .overview {
-            font-size: 15px;
-            color: #333;
-            margin-bottom: 12px;
-        }
-        
-        .task-breakdown .priority {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: 600;
-        }
-        
-        .priority.high {
-            background: #ffebee;
-            color: #c62828;
-        }
-        
-        .priority.medium {
-            background: #fff3e0;
-            color: #ef6c00;
-        }
-        
-        .priority.low {
-            background: #e8f5e9;
-            color: #2e7d32;
-        }
-        
-        .tasks-list {
-            margin-top: 12px;
-        }
-        
-        .tasks-list .task-item {
-            padding: 10px 14px;
-            background: white;
-            border-radius: 8px;
-            margin-bottom: 8px;
-            border-left: 4px solid #667eea;
-        }
-        
-        .tasks-list .task-item:last-child {
-            margin-bottom: 0;
-        }
-        
-        .tasks-list .task-label {
-            font-weight: 600;
-            color: #667eea;
-            margin-bottom: 4px;
-        }
-        
-        .tasks-list .task-desc {
-            font-size: 14px;
-            color: #666;
-        }
-        
-        .error-message {
-            background: #ffebee;
-            border-left: 4px solid #c62828;
-            padding: 12px 16px;
-            border-radius: 8px;
-            color: #c62828;
-            margin-top: 16px;
-        }
-        
-        .footer {
-            text-align: center;
-            padding: 20px;
-            color: rgba(255, 255, 255, 0.8);
-            font-size: 14px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SystemTeam</title>
+<style>
+:root{
+  --bg:#fff;--card:#fff;--border:#e5e7eb;--border-lt:#f3f4f6;
+  --text:#111827;--muted:#6b7280;--blue:#2563eb;--blue-lt:#eff6ff;
+  --green:#16a34a;--green-lt:#f0fdf4;--amber:#d97706;--amber-lt:#fffbeb;
+  --red:#dc2626;--radius:12px;--sh:0 1px 2px rgba(0,0,0,.05),0 0 0 1px rgba(0,0,0,.03);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8fafc;color:var(--text);min-height:100vh;line-height:1.6}
+.app{max-width:800px;margin:0 auto;padding:24px 20px}
+
+/* Header */
+.header{margin-bottom:24px}
+.header h1{font-size:1.4rem;font-weight:700;color:var(--text);letter-spacing:-.01em}
+.header p{font-size:.85rem;color:var(--muted);margin-top:4px}
+
+/* Input card */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--sh);margin-bottom:16px;overflow:hidden}
+.input-row{display:flex;gap:10px;padding:18px;align-items:flex-end}
+.input-row textarea{flex:1;padding:12px 14px;border:1px solid var(--border);border-radius:10px;resize:none;font-size:14px;font-family:inherit;line-height:1.55;min-height:52px;max-height:140px;transition:border-color .15s;color:var(--text)}
+.input-row textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+.input-row button{flex-shrink:0;padding:11px 22px;background:var(--blue);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px}
+.input-row button:hover:not(:disabled){background:#1d4ed8}
+.input-row button:disabled{opacity:.5}
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slideIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* Progress panel */
+.progress-panel{display:none;animation:slideIn .3s ease}
+.progress-panel.active{display:block}
+
+/* Phase steps */
+.phases{display:flex;gap:4px;padding:14px 18px;flex-wrap:wrap;border-bottom:1px solid var(--border-lt)}
+.phase{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;font-size:12.5px;color:var(--muted);background:#f9fafb;transition:all .25s}
+.phase .dot{width:7px;height:7px;border-radius:50%;background:#d1d5db;flex-shrink:0}
+.phase .dot.active{background:var(--blue);animation:pulse 1.5s ease-in-out infinite}
+.phase .dot.done{background:var(--green)}
+.phase.current{color:var(--blue);font-weight:600;background:var(--blue-lt)}
+.phase.done-phase{color:var(--green)}
+.phase-time{font-size:11px;color:var(--muted);margin-left:auto}
+
+/* Working log */
+.work-log{padding:14px 18px;max-height:280px;overflow-y:auto}
+.log-entry{display:flex;gap:8px;padding:6px 0;font-size:13px;color:var(--muted);border-bottom:1px solid var(--border-lt)}
+.log-entry:last-child{border-bottom:none}
+.log-ts{color:var(--muted);font-size:11px;white-space:nowrap;min-width:44px}
+.files-badge{display:inline-block;padding:2px 8px;background:var(--green-lt);color:var(--green);border-radius:6px;font-size:11px;margin-left:6px}
+
+/* Output */
+.output{display:none;animation:slideIn .35s ease}
+.output.active{display:block}
+.out-hd{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--border-lt)}
+.out-hd h3{font-size:.95rem;font-weight:600}
+.out-body{padding:16px 18px;white-space:pre-wrap;line-height:1.85;font-size:14px;max-height:500px;overflow-y:auto;color:var(--text)}
+.out-body code{background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:13px}
+.out-body pre{background:#1e293b;color:#e2e8f0;padding:14px;border-radius:8px;overflow-x:auto;margin:12px 0;font-size:13px;line-height:1.5}
+
+/* Tabs */
+.tabs{display:flex;gap:2px;padding:10px 18px;border-bottom:1px solid var(--border-lt)}
+.tab{padding:7px 16px;border:none;border-radius:8px;font-size:12.5px;cursor:pointer;background:transparent;color:var(--muted);transition:all .15s}
+.tab.on{background:var(--blue-lt);color:var(--blue);font-weight:600}
+.tab:hover:not(.on){background:#f9fafb}
+.tab-panel{display:none;padding:14px 18px;font-size:13px;line-height:1.75;white-space:pre-wrap;max-height:360px;overflow-y:auto}
+.tab-panel.on{display:block}
+
+.footer{text-align:center;padding:20px;font-size:12px;color:#9ca3af}
+.footer a{color:var(--blue);text-decoration:none}
+.error{color:var(--red);font-size:12px;padding:6px 0}
+</style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>分层多智能体系统</h1>
-            <p>CEO 领导的专业团队为您提供全方位的项目方案服务</p>
-        </div>
-        
-        <div class="main-card">
-            <div class="input-section">
-                <textarea 
-                    id="userInput" 
-                    rows="4" 
-                    placeholder="请输入您的项目需求，例如：开发一个图书管理系统，包括用户登录、图书查询、借还书功能..."
-                ></textarea>
-                <button id="submitBtn" onclick="submitRequest()">
-                    开始分析
-                </button>
-            </div>
-            
-            <div class="output-section" id="outputSection" style="display: none;">
-                <h3>📋 任务分解</h3>
-                <div class="task-breakdown" id="taskBreakdown"></div>
-                
-                <h3>📊 最终报告</h3>
-                <div class="report-content" id="finalReport"></div>
-                
-                <h3>👥 各团队详情</h3>
-                <div class="team-tabs" id="teamTabs">
-                    <button class="active" onclick="showTeam('tech')">技术团队</button>
-                    <button onclick="showTeam('dev')">开发团队</button>
-                    <button onclick="showTeam('business')">商业团队</button>
-                    <button onclick="showTeam('content')">内容团队</button>
-                </div>
-                
-                <div class="team-content active" id="techContent">
-                    <div class="report-content" id="techResult"></div>
-                </div>
-                <div class="team-content" id="devContent">
-                    <div class="report-content" id="devResult"></div>
-                </div>
-                <div class="team-content" id="businessContent">
-                    <div class="report-content" id="businessResult"></div>
-                </div>
-                <div class="team-content" id="contentContent">
-                    <div class="report-content" id="contentResult"></div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="footer">
-            基于 LangGraph + MCP 协议构建
-        </div>
+<div class="app">
+<div class="header">
+  <h1>SystemTeam</h1>
+  <p>CEO · 技术 · 开发 · 商业 · 内容 — 多智能体协作</p>
+</div>
+
+<div class="card">
+<div class="input-row">
+  <textarea id="userInput" rows="2" placeholder="输入项目需求，如：开发一个图书管理系统..."></textarea>
+  <button id="submitBtn" onclick="submit()">
+    <span id="btnIcon" style="display:none" class="spin"></span>
+    <span id="btnText">发送</span>
+  </button>
+</div>
+</div>
+
+<div class="progress-panel" id="progressPanel">
+  <div class="card">
+    <div class="phases" id="phases"></div>
+    <div class="work-log" id="workLog"></div>
+  </div>
+</div>
+
+<div class="output" id="output">
+  <div class="card">
+    <div class="out-hd"><h3>📊 最终报告</h3></div>
+    <div class="out-body" id="finalReport"></div>
+    <div class="tabs">
+      <button class="tab on" onclick="switchTab('tech')">技术方案</button>
+      <button class="tab" onclick="switchTab('dev')">代码实现</button>
+      <button class="tab" onclick="switchTab('business')">商业分析</button>
+      <button class="tab" onclick="switchTab('content')">内容策略</button>
     </div>
-    
-    <script>
-        async function submitRequest() {
-            const userInput = document.getElementById('userInput').value.trim();
-            const submitBtn = document.getElementById('submitBtn');
-            const outputSection = document.getElementById('outputSection');
-            
-            if (!userInput) {
-                alert('请输入您的项目需求');
-                return;
-            }
-            
-            // 显示加载状态
-            submitBtn.innerHTML = '<span class="loading">分析中...</span>';
-            submitBtn.disabled = true;
-            
-            // 隐藏之前的结果
-            outputSection.style.display = 'none';
-            
-            try {
-                const response = await fetch('/api/process', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ user_input: userInput })
-                });
-                
-                const data = await response.json();
-                
-                if (data.success) {
-                    displayResults(data);
-                    outputSection.style.display = 'block';
-                } else {
-                    alert('处理失败: ' + data.error);
-                }
-            } catch (error) {
-                alert('网络错误: ' + error.message);
-            } finally {
-                submitBtn.innerHTML = '开始分析';
-                submitBtn.disabled = false;
-            }
-        }
-        
-        function displayResults(data) {
-            // 显示任务分解
-            const taskBreakdown = data.task_breakdown;
-            let breakdownHtml = '';
-            
-            if (taskBreakdown.project_overview) {
-                breakdownHtml += `
-                    <h4>项目概述</h4>
-                    <div class="overview">${taskBreakdown.project_overview}</div>
-                `;
-            }
-            
-            if (taskBreakdown.priority) {
-                breakdownHtml += `
-                    <div class="priority ${taskBreakdown.priority.toLowerCase()}">
-                        优先级: ${taskBreakdown.priority}
-                    </div>
-                `;
-            }
-            
-            if (taskBreakdown.tasks) {
-                breakdownHtml += `<div class="tasks-list">`;
-                const taskNames = {
-                    tech_team: '技术团队',
-                    dev_team: '开发团队',
-                    business_team: '商业团队',
-                    content_team: '内容团队'
-                };
-                
-                for (const [key, value] of Object.entries(taskBreakdown.tasks)) {
-                    breakdownHtml += `
-                        <div class="task-item">
-                            <div class="task-label">${taskNames[key] || key}</div>
-                            <div class="task-desc">${value}</div>
-                        </div>
-                    `;
-                }
-                breakdownHtml += `</div>`;
-            }
-            
-            document.getElementById('taskBreakdown').innerHTML = breakdownHtml;
-            
-            // 显示最终报告
-            document.getElementById('finalReport').textContent = data.final_report || '暂无报告内容';
-            
-            // 显示各团队结果
-            document.getElementById('techResult').textContent = data.tech_team_result || '暂无内容';
-            document.getElementById('devResult').textContent = data.dev_team_result || '暂无内容';
-            document.getElementById('businessResult').textContent = data.business_team_result || '暂无内容';
-            document.getElementById('contentResult').textContent = data.content_team_result || '暂无内容';
-        }
-        
-        function showTeam(team) {
-            // 切换标签
-            const tabs = document.querySelectorAll('.team-tabs button');
-            tabs.forEach(tab => tab.classList.remove('active'));
-            event.target.classList.add('active');
-            
-            // 切换内容
-            const contents = document.querySelectorAll('.team-content');
-            contents.forEach(content => content.classList.remove('active'));
-            document.getElementById(team + 'Content').classList.add('active');
-        }
-        
-        // 支持回车键提交
-        document.getElementById('userInput').addEventListener('keydown', function(e) {
-            if (e.key === 'Enter' && e.ctrlKey) {
-                submitRequest();
-            }
-        });
-    </script>
+    <div class="tab-panel on" id="panel-tech"></div>
+    <div class="tab-panel" id="panel-dev"></div>
+    <div class="tab-panel" id="panel-business"></div>
+    <div class="tab-panel" id="panel-content"></div>
+  </div>
+</div>
+
+<div class="footer">LangGraph + MCP · 分层多智能体</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const PHASES=[
+  {key:'ceo',label:'CEO 分析',icon:'🧠'},
+  {key:'tech',label:'技术方案',icon:'🔧'},
+  {key:'dev',label:'代码实现',icon:'💻'},
+  {key:'business',label:'商业分析',icon:'💼'},
+  {key:'content',label:'内容策略',icon:'📝'},
+  {key:'coordinator',label:'汇总报告',icon:'📊'}
+];
+let phaseDone={},startTs=null,logLines=[];
+
+function reset(){
+  $('progressPanel').classList.remove('active');
+  $('output').classList.remove('active');
+  $('phases').innerHTML='';$('workLog').innerHTML='';
+  phaseDone={};startTs=null;logLines=[];
+}
+
+function renderPhases(){
+  let h='';PHASES.forEach(p=>{
+    let cls='';let dotCls='';
+    if(phaseDone[p.key]){cls='done-phase';dotCls='done'}
+    h+=`<div class="phase ${cls}" id="ph-${p.key}">`;
+    h+=`<span class="dot ${dotCls}"></span>`;
+    h+=`<span>${p.icon} ${p.label}</span>`;
+    h+=`<span class="phase-time" id="pt-${p.key}"></span>`;
+    h+=`</div>`;
+  });
+  $('phases').innerHTML=h;
+}
+
+function markPhase(key){
+  if(phaseDone[key])return;
+  phaseDone[key]=true;
+  const el=$('ph-'+key);if(!el)return;
+  el.classList.add('done-phase');
+  const dot=el.querySelector('.dot');if(dot){dot.classList.remove('active');dot.classList.add('done')}
+  const t=startTs?((Date.now()-startTs)/1000).toFixed(1)+'s':'';
+  const pt=$('pt-'+key);if(pt)pt.textContent=t;
+}
+
+function setActive(key){
+  PHASES.forEach(p=>{
+    const el=$('ph-'+p.key);if(!el)return;
+    el.classList.remove('current');el.querySelector('.dot').classList.remove('active');
+    if(p.key===key&&!phaseDone[p.key]){el.classList.add('current');el.querySelector('.dot').classList.add('active')}
+  });
+}
+
+function addLog(ts,msg,extra){
+  const d=startTs?((Date.now()-startTs)/1000).toFixed(1)+'s':ts||'';
+  let h=`<div class="log-entry"><span class="log-ts">${d}</span><span>${msg}</span>`;
+  if(extra)h+=`<span class="files-badge">${extra}</span>`;
+  h+=`</div>`;
+  $('workLog').insertAdjacentHTML('beforeend',h);
+  $('workLog').scrollTop=$('workLog').scrollHeight;
+}
+
+async function submit(){
+  const inp=$('userInput').value.trim();if(!inp)return;
+  reset();startTs=Date.now();renderPhases();
+  $('progressPanel').classList.add('active');
+  $('output').classList.remove('active');
+  $('btnIcon').style.display='inline-block';$('btnText').textContent='处理中';
+  $('submitBtn').disabled=true;
+
+  try{
+    const resp=await fetch('/api/process_stream',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({user_input:inp})
+    });
+    if(!resp.ok){const e=await resp.json().catch(()=>null);throw new Error(e?.error||`HTTP ${resp.status}`);}
+
+    const reader=resp.body.getReader(),dec=new TextDecoder();
+    let buf='',final=null;
+    while(true){
+      const {done,value}=await reader.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      const lines=buf.split('\n\n');buf=lines.pop();
+      for(const ln of lines){
+        if(!ln.startsWith('data: '))continue;
+        try{
+          const d=JSON.parse(ln.slice(6));
+          if(d.stage==='result'){final=d;break}
+          handleEvent(d);
+        }catch(ex){}
+      }
+    }
+    if(final)showResult(final);
+  }catch(e){
+    addLog('','❌ '+e.message);
+  }finally{
+    $('btnIcon').style.display='none';$('btnText').textContent='发送';
+    $('submitBtn').disabled=false;
+  }
+}
+
+function handleEvent(d){
+  switch(d.stage){
+    case'thinking':setActive('ceo');addLog(d.ts||'',d.message);break;
+    case'action':
+      if(d.message.includes('技术团队'))setActive('tech');
+      else if(d.message.includes('开发团队'))setActive('dev');
+      else if(d.message.includes('商业团队'))setActive('business');
+      else if(d.message.includes('内容团队'))setActive('content');
+      else if(d.message.includes('汇总')||d.message.includes('CEO 汇总'))setActive('coordinator');
+      addLog(d.ts||'',d.message,d.extra||'');
+      break;
+    case'team_done':
+      markPhase(d.team);
+      addLog(d.ts||'',d.message,d.extra||'');
+      break;
+    case'observe':addLog(d.ts||'',d.message);break;
+    case'rethinking':setActive('coordinator');addLog(d.ts||'',d.message);break;
+    case'completed':markPhase('coordinator');addLog(d.ts||'','✅ 全部完成');break;
+    case'error':addLog('','⚠ '+d.message);break;
+  }
+}
+
+function showResult(data){
+  $('output').classList.add('active');
+  $('finalReport').textContent=data.final_report||'暂无';
+  const panels={tech:$('panel-tech'),dev:$('panel-dev'),business:$('panel-business'),content:$('panel-content')};
+  panels.tech.textContent=data.tech_team_result||'暂无';
+  panels.dev.textContent=data.dev_team_result||'暂无';
+  panels.business.textContent=data.business_team_result||'暂无';
+  panels.content.textContent=data.content_team_result||'暂无';
+  if(data.generated_files&&data.generated_files.length){
+    let fs='\n\n📁 生成文件：\n';
+    data.generated_files.forEach(f=>{fs+=`  ${f.path} (${f.size}B)\n`});
+    $('finalReport').textContent+=fs;
+  }
+  $('output').scrollIntoView({behavior:'smooth'});
+}
+
+function switchTab(team){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  event.target.classList.add('on');
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('on'));
+  $('panel-'+team).classList.add('on');
+}
+$('userInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit();}});
+</script>
 </body>
 </html>
