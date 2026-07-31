@@ -1,0 +1,30 @@
+# Windows 容器版 Dockerfile
+# 使用 Python 官方 Windows 镜像
+FROM python:3.10-windowsservercore-ltsc2022
+
+# 设置工作目录
+WORKDIR C:\app
+
+# 设置环境变量避免 Python 缓存
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+ENV PIP_NO_CACHE_DIR=1
+
+# 复制依赖文件
+COPY requirements.txt .
+
+# 安装依赖（使用清华源加速）
+ARG PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
+RUN pip install --no-cache-dir -r requirements.txt -i %PIP_INDEX_URL%
+
+# 复制项目文件
+COPY . .
+
+# 创建必要目录
+RUN mkdir C:\app\logs\gunicorn 2>nul & mkdir C:\app\projects 2>nul
+
+# 暴露端口
+EXPOSE 8000
+
+# 使用 waitress 启动（Windows 不支持 gunicorn）
+CMD ["python", "-c", "from waitress import serve; from app import app; serve(app, host='0.0.0.0', port=8000)"]

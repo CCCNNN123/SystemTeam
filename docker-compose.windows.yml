@@ -1,0 +1,14 @@
+services:
+  systemteam:
+    build:
+      context: .
+      dockerfile: Dockerfile.windows
+    container_name: systemteam
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./projects:C:\app\projects
+      - ./logs:C:\app\logs
+    restart: unless-stopped
